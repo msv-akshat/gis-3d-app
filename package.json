@@ -1,0 +1,24 @@
+{
+  "name": "gis-3d-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@arcgis/core": "^4.29",
+    "@fontsource/inter": "^5.2.8",
+    "cesium": "^1.124.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.21.0",
+    "web-ifc": "^0.0.77"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.10",
+    "vite-plugin-cesium": "^1.2.22"
+  }
+}
