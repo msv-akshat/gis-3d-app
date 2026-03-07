@@ -11,10 +11,79 @@ export async function initIfcAPI() {
     return ifcAPI;
 }
 
+// ---------------------------------------------------------------------------
+// Discipline Mapping
+// ---------------------------------------------------------------------------
+
+const DISCIPLINE_MAP = {
+    // Architecture
+    IfcWall: 'ARC', IfcWallStandardCase: 'ARC', IfcSlab: 'ARC',
+    IfcDoor: 'ARC', IfcWindow: 'ARC', IfcCurtainWall: 'ARC',
+    IfcStair: 'ARC', IfcStairFlight: 'ARC', IfcRoof: 'ARC',
+    IfcRailing: 'ARC', IfcCovering: 'ARC', IfcSpace: 'ARC',
+    IfcFurnishingElement: 'ARC',
+
+    // Structural
+    IfcBeam: 'STR', IfcColumn: 'STR', IfcPlate: 'STR',
+    IfcMember: 'STR', IfcPile: 'STR', IfcFooting: 'STR',
+    IfcReinforcingBar: 'STR', IfcReinforcingMesh: 'STR',
+    IfcBuildingElementProxy: 'STR', IfcTendon: 'STR',
+
+    // MEP (Mechanical / Electrical / Plumbing)
+    IfcPipeSegment: 'MEP', IfcPipeFitting: 'MEP', IfcValve: 'MEP',
+    IfcDuctSegment: 'MEP', IfcDuctFitting: 'MEP', IfcAirTerminal: 'MEP',
+    IfcFlowSegment: 'MEP', IfcFlowFitting: 'MEP', IfcFlowTerminal: 'MEP',
+    IfcFlowController: 'MEP', IfcFlowMovingDevice: 'MEP',
+    IfcFlowStorageDevice: 'MEP', IfcDistributionElement: 'MEP',
+    IfcCableSegment: 'MEP', IfcCableFitting: 'MEP',
+    IfcElectricDistributionPoint: 'MEP', IfcLightFixture: 'MEP',
+    IfcElectricAppliance: 'MEP', IfcSanitaryTerminal: 'MEP',
+    IfcWasteTerminal: 'MEP', IfcFireSuppressionTerminal: 'MEP',
+};
+
+// Build typeID → class-name map from WebIFC numeric constants
+// WebIFC exports constants as: IFCBEAM = 753842376, IFCCOLUMN = 843113511, etc.
+const TYPE_ID_TO_CLASS = {};
+function buildTypeMap() {
+    if (Object.keys(TYPE_ID_TO_CLASS).length > 0) return;
+    for (const className of Object.keys(DISCIPLINE_MAP)) {
+        // Convert 'IfcBeam' → 'IFCBEAM' for the WebIFC constant name
+        const constName = className.toUpperCase();
+        const typeId = WebIFC[constName];
+        if (typeId !== undefined) {
+            TYPE_ID_TO_CLASS[typeId] = className;
+        }
+    }
+    // Log for debugging
+    const mapped = Object.keys(TYPE_ID_TO_CLASS).length;
+    console.log(`🗺️ TypeID map built: ${mapped} classes mapped`);
+}
+
+function getIfcClassName(api, modelID, expressID) {
+    buildTypeMap();
+    try {
+        const line = api.GetLine(modelID, expressID, false);
+        if (line && line.type !== undefined) {
+            return TYPE_ID_TO_CLASS[line.type] || `IfcType_${line.type}`;
+        }
+    } catch (_) { }
+    return 'Unknown';
+}
+
+function getDiscipline(ifcClass) {
+    return DISCIPLINE_MAP[ifcClass] || 'Unknown';
+}
+
+// ---------------------------------------------------------------------------
+// Main parse function
+// ---------------------------------------------------------------------------
+
 /**
  * Parses an IFC file and returns an array of elements, each with:
  *   - id: string
  *   - expressID: number
+ *   - ifcClass: string  (e.g. "IfcBeam")
+ *   - discipline: string ("ARC" | "STR" | "MEP" | "Unknown")
  *   - boundingBox: { min: {x,y,z}, max: {x,y,z} }
  *
  * All coordinates are in meters, centered at (0,0,0).
@@ -63,9 +132,14 @@ export async function parseIfcFileForBoundingBoxes(fileUrl) {
         }
 
         if (minX !== Infinity) {
+            const ifcClass = getIfcClassName(api, modelID, expressID);
+            const discipline = getDiscipline(ifcClass);
+
             rawElements.push({
                 id: `ifc-${modelID}-express-${expressID}`,
                 expressID,
+                ifcClass,
+                discipline,
                 boundingBox: {
                     min: { x: minX, y: minY, z: minZ },
                     max: { x: maxX, y: maxY, z: maxZ }
@@ -117,6 +191,13 @@ export async function parseIfcFileForBoundingBoxes(fileUrl) {
         bb.min.y -= cy; bb.max.y -= cy;
         bb.min.z -= cz; bb.max.z -= cz;
     });
+
+    console.log(`🏗️ Parsed ${rawElements.length} elements from ${fileUrl}`);
+    const disciplineCounts = rawElements.reduce((acc, el) => {
+        acc[el.discipline] = (acc[el.discipline] || 0) + 1;
+        return acc;
+    }, {});
+    console.log('📊 Discipline breakdown:', disciplineCounts);
 
     return rawElements;
 }
