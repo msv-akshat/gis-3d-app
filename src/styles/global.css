@@ -1109,3 +1109,60 @@ body,
   font-family: 'JetBrains Mono', 'Consolas', monospace;
   word-break: break-all;
 }
+
+/* ============================================================
+   BIM VALIDATOR LAYOUT
+   ============================================================ */
+
+/* Full-screen BIM app container */
+.bim-validator {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #060b18;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* -- Left Panel ----------------------------------------------- */
+.bim-left-panel {
+  width: 320px;
+  min-width: 260px;
+  max-width: 320px;
+  height: 100%;
+  background: linear-gradient(180deg, #0a1020 0%, #0d1526 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* -- Map Area ------------------------------------------------- */
+.bim-map-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.bim-cesium-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* -- Right Panel (Results) ------------------------------------ */
+.bim-right-panel {
+  width: 380px;
+  min-width: 320px;
+  max-width: 420px;
+  height: 100%;
+  background: linear-gradient(180deg, #0a1020 0%, #0d1526 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* Component styles have been modularized in src/components/BimValidator/styles/ */

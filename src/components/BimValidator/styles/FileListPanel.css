@@ -1,0 +1,194 @@
+/* ============================================================
+   FILE LIST PANEL
+   ============================================================ */
+.file-list-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.file-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.file-list-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.file-list-count {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.file-list-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.file-list-items::-webkit-scrollbar {
+  width: 4px;
+}
+
+.file-list-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.file-list-items::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+
+.file-list-item {
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+}
+
+.file-list-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.file-list-item.active {
+  background: rgba(59, 130, 246, 0.10);
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.15);
+}
+
+.file-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.file-item-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  word-break: break-word;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.file-item-remove {
+  background: none;
+  border: none;
+  color: #475569;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 2px;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+
+.file-item-remove:hover {
+  color: #f87171;
+}
+
+.file-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.file-item-size {
+  font-size: 0.72rem;
+  color: #475569;
+  font-family: 'Consolas', monospace;
+}
+
+.file-item-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.file-item-disciplines {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.disc-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+  font-family: 'Consolas', monospace;
+}
+
+.file-item-coords {
+  font-size: 0.65rem;
+  color: #334155;
+  margin-top: 4px;
+  font-family: 'Consolas', monospace;
+}
+
+.file-item-error {
+  font-size: 0.7rem;
+  color: #f87171;
+  margin-top: 4px;
+  background: rgba(248, 113, 113, 0.08);
+  padding: 4px 6px;
+  border-radius: 4px;
+  border-left: 2px solid #f87171;
+}
+
+.file-list-footer {
+  padding: 12px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.file-list-add-btn {
+  width: 100%;
+  padding: 10px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px dashed rgba(59, 130, 246, 0.3);
+  border-radius: 8px;
+  color: #60a5fa;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.file-list-add-btn:hover {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.5);
+}
