@@ -6,7 +6,7 @@ const UploadPanel = ({ onFilesAdded }) => {
         e.preventDefault();
         e.stopPropagation();
         e.currentTarget.classList.remove('drag-over');
-        const files = Array.from(e.dataTransfer.files).filter(f => f.name.toLowerCase().endsWith('.ifc'));
+        const files = Array.from(e.dataTransfer.files).filter((f) => /\.(ifc|rvt)$/i.test(f.name));
         if (files.length > 0) onFilesAdded(files);
     }, [onFilesAdded]);
 
@@ -30,7 +30,7 @@ const UploadPanel = ({ onFilesAdded }) => {
             <div className="upload-brand">
                 <div className="upload-brand-icon">🏗️</div>
                 <h1 className="upload-brand-title">BIM Validator</h1>
-                <p className="upload-brand-sub">Upload IFC files to view, validate and inspect BIM models in 3D</p>
+                <p className="upload-brand-sub">Upload IFC or Revit files to validate and inspect BIM models in 3D</p>
             </div>
 
             <label
@@ -41,13 +41,13 @@ const UploadPanel = ({ onFilesAdded }) => {
                 htmlFor="ifc-file-input"
             >
                 <div className="upload-drop-icon">📂</div>
-                <div className="upload-drop-title">Drop IFC files here</div>
+                <div className="upload-drop-title">Drop BIM files here</div>
                 <div className="upload-drop-sub">or click to browse your computer</div>
-                <div className="upload-drop-hint">Supports .ifc files · Multiple files allowed</div>
+                <div className="upload-drop-hint">Supports .ifc and .rvt files · Multiple files allowed</div>
                 <input
                     id="ifc-file-input"
                     type="file"
-                    accept=".ifc"
+                    accept=".ifc,.rvt"
                     multiple
                     style={{ display: 'none' }}
                     onChange={handleFileInput}

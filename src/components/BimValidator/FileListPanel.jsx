@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import './styles/FileListPanel.css';
 
 const STATUS_CONFIG = {
+    uploading: { label: 'Uploading…', color: '#a78bfa', dot: '#a78bfa' },
     parsing: { label: 'Parsing…', color: '#f59e0b', dot: '#f59e0b' },
     validating: { label: 'Validating…', color: '#60a5fa', dot: '#60a5fa' },
     done: { label: 'Done', color: '#4ade80', dot: '#4ade80' },
@@ -33,7 +34,7 @@ const FileListPanel = ({ files, activeFileId, onSelectFile, onRemoveFile, onRelo
     return (
         <div className="file-list-panel">
             <div className="file-list-header">
-                <span className="file-list-title">🗂 IFC Files</span>
+                <span className="file-list-title">🗂 BIM Files</span>
                 <span className="file-list-count">{files.length}</span>
             </div>
 
@@ -80,6 +81,20 @@ const FileListPanel = ({ files, activeFileId, onSelectFile, onRemoveFile, onRelo
                                     {cfg.label}
                                 </span>
                             </div>
+                            {file.status !== 'done' && file.status !== 'error' && (
+                                <div style={{ marginTop: 8 }}>
+                                    <div style={{ height: 6, background: 'rgba(148,163,184,0.25)', borderRadius: 999, overflow: 'hidden' }}>
+                                        <div
+                                            style={{
+                                                width: `${Math.max(file.progress || 0, 4)}%`,
+                                                height: '100%',
+                                                background: 'linear-gradient(90deg,#3b82f6,#22d3ee)',
+                                            }}
+                                        />
+                                    </div>
+                                    <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>{file.progress || 0}%</div>
+                                </div>
+                            )}
                             {file.status === 'done' && (
                                 <div className="file-item-disciplines">
                                     {Object.entries(counts).map(([disc, count]) => (
@@ -91,6 +106,41 @@ const FileListPanel = ({ files, activeFileId, onSelectFile, onRemoveFile, onRelo
                                             {disc}: {count}
                                         </span>
                                     ))}
+                                </div>
+                            )}
+                            {file.status === 'done' && (
+                                <div className="file-item-badges">
+                                    {file.validationReport?.compliance?.acceptanceCriteriaMet ? (
+                                        <span className="vbadge vbadge--pass">PASS</span>
+                                    ) : (
+                                        <span className="vbadge vbadge--fail">FAIL</span>
+                                    )}
+                                    {(file.validationReport?.compliance?.failedRules || 0) > 0 && (
+                                        <span className="vbadge vbadge--rules">
+                                            {file.validationReport.compliance.failedRules} rules
+                                        </span>
+                                    )}
+                                    {(file.clashReport?.summary?.total || 0) > 0 && (
+                                        <span className="vbadge vbadge--clash">
+                                            {file.clashReport.summary.total} clashes
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+                            {file.status === 'done' && file.route && (
+                                <div
+                                    style={{
+                                        marginTop: 8,
+                                        display: 'inline-flex',
+                                        fontSize: 11,
+                                        borderRadius: 999,
+                                        padding: '2px 8px',
+                                        border: `1px solid ${file.route.routedTo === 'Approved' ? '#22c55e66' : '#ef444466'}`,
+                                        color: file.route.routedTo === 'Approved' ? '#4ade80' : '#f87171',
+                                        background: file.route.routedTo === 'Approved' ? '#22c55e1a' : '#ef44441a',
+                                    }}
+                                >
+                                    Route: {file.route.routedTo}
                                 </div>
                             )}
                             {file.status === 'done' && file.anchor && (
@@ -114,7 +164,7 @@ const FileListPanel = ({ files, activeFileId, onSelectFile, onRemoveFile, onRelo
                 <input
                     ref={addInputRef}
                     type="file"
-                    accept=".ifc"
+                    accept=".ifc,.rvt"
                     multiple
                     style={{ display: 'none' }}
                     onChange={handleAddInput}

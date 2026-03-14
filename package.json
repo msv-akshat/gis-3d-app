@@ -4,13 +4,24 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "server": "node server/server.js",
+    "server:dev": "nodemon server/server.js",
+    "dev:full": "concurrently \"npm run dev\" \"npm run server:dev\"",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@arcgis/core": "^4.29",
     "@fontsource/inter": "^5.2.8",
+    "bcryptjs": "^2.4.3",
     "cesium": "^1.124.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.13.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.21.0",
@@ -19,6 +30,8 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^9.1.2",
+    "nodemon": "^3.1.9",
     "vite": "^5.0.10",
     "vite-plugin-cesium": "^1.2.22"
   }

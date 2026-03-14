@@ -13,6 +13,12 @@ export const DISC_COLOR = {
     Unknown: '#888888',
 };
 
+export const ISSUE_COLOR = {
+    FAIL: '#f87171',
+    CLASH: '#fb923c',
+    MUTED_ALPHA: 0.08,
+};
+
 export function uid() {
     return Math.random().toString(36).slice(2);
 }
@@ -177,6 +183,8 @@ export function renderElementsOnMap(viewer, elements, anchor) {
         const entity = viewer.entities.add({
             position,
             orientation,
+            ifcEntityId: el.id,
+            baseColor,
             box: {
                 dimensions: new Cesium.Cartesian3(w, d, h),
                 material: color,
@@ -184,8 +192,49 @@ export function renderElementsOnMap(viewer, elements, anchor) {
                 outlineColor: color.withAlpha(1.0),
             },
         });
+        entity.baseDimensions = new Cesium.Cartesian3(w, d, h);
+        entity.baseOutlineColor = color.withAlpha(1.0);
         entities.push(entity);
     });
 
     return entities;
+}
+
+export function applyViewerIssueStyles(files, viewerSelection, isolateSelection = false) {
+    const selectedEntityIds = new Set(viewerSelection?.entityIds || []);
+    const tone = viewerSelection?.tone || 'FAIL';
+    const toneColor = tone === 'CLASH' ? ISSUE_COLOR.CLASH : ISSUE_COLOR.FAIL;
+    const highlightColor = Cesium.Color.fromCssColorString(toneColor);
+
+    files.forEach((file) => {
+        (file.cesiumEntities || []).forEach((entity) => {
+            if (!entity?.box) return;
+
+            const baseColor = Cesium.Color.fromCssColorString(entity.baseColor || DISC_COLOR.Unknown).withAlpha(0.6);
+            const isSelected = selectedEntityIds.has(entity.ifcEntityId);
+            const shouldMute = isolateSelection && selectedEntityIds.size > 0 && !isSelected;
+
+            entity.show = !shouldMute;
+            entity.box.material = isSelected ? highlightColor.withAlpha(0.9) : baseColor.withAlpha(shouldMute ? ISSUE_COLOR.MUTED_ALPHA : 0.6);
+            entity.box.outlineColor = isSelected ? highlightColor : (entity.baseOutlineColor || baseColor.withAlpha(1));
+            entity.box.outlineWidth = isSelected ? 3 : 1;
+            entity.box.dimensions = isSelected
+                ? new Cesium.Cartesian3(
+                    entity.baseDimensions.x * 1.04,
+                    entity.baseDimensions.y * 1.04,
+                    entity.baseDimensions.z * 1.04
+                )
+                : entity.baseDimensions;
+        });
+    });
+}
+
+export function focusElementsInViewer(viewer, file, entityIds) {
+    if (!viewer || viewer.isDestroyed() || !file) return;
+    const selected = (file.cesiumEntities || []).filter((entity) => entityIds.includes(entity.ifcEntityId));
+    if (selected.length === 0) return;
+    viewer.flyTo(selected, {
+        duration: 1.2,
+        offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-40), 120),
+    });
 }

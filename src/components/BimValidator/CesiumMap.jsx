@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as Cesium from 'cesium';
-import { DEFAULT_ANCHOR } from '../../utils/validationHelpers';
+import { DEFAULT_ANCHOR, applyViewerIssueStyles } from '../../utils/validationHelpers';
 
 const CESIUM_TOKEN = import.meta.env.VITE_CESIUM_ION_TOKEN;
 if (CESIUM_TOKEN) Cesium.Ion.defaultAccessToken = CESIUM_TOKEN;
@@ -15,6 +15,8 @@ const CesiumMap = ({
     setCameraMode,
     anyParsing,
     restoring,
+    viewerSelection,
+    isolateSelection,
     children // For rendering the file tabs on top of the map
 }) => {
     const cesiumContainer = useRef(null);
@@ -57,7 +59,9 @@ const CesiumMap = ({
 
         if (CESIUM_TOKEN) {
             try {
-                photorealRef.current = await Cesium.createGooglePhotorealistic3DTileset();
+                photorealRef.current = await Cesium.createGooglePhotorealistic3DTileset({
+                    onlyUsingWithGoogleGeocoder: true,
+                });
                 viewer.scene.primitives.add(photorealRef.current);
                 viewer.scene.globe.show = false;
             } catch (_) { }
@@ -99,32 +103,27 @@ const CesiumMap = ({
         }
     }, [cameraMode, activeFileId, files, viewerRef]);
 
+    useEffect(() => {
+        applyViewerIssueStyles(files, viewerSelection, isolateSelection);
+    }, [files, viewerSelection, isolateSelection]);
+
 
     return (
         <div className="bim-map-area">
             <div ref={cesiumContainer} className="bim-cesium-container" />
 
             {cesiumReady && files.length === 0 && !restoring && (
-                <div className="bim-map-notice"><span>Upload an IFC file to see it here</span></div>
+                <div className="bv-map-notice"><span>Upload a BIM file to see it here</span></div>
             )}
 
             {(anyParsing || restoring) && (
-                <div className="bim-parse-overlay">
-                    <div className="spinner" />
+                <div className="bv-map-spinner">
+                    <div className="bv-spinner" />
                     <span>{restoring ? 'Restoring saved files…' : 'Processing IFC…'}</span>
                 </div>
             )}
 
             {children}
-
-            {/* ── Camera Mode Toggle ─────────────────────────────────────── */}
-            <button
-                className={`bim-camera-mode-btn ${cameraMode === 'orbit' ? 'orbit-active' : ''}`}
-                onClick={() => setCameraMode(prev => prev === 'free' ? 'orbit' : 'free')}
-                title={cameraMode === 'orbit' ? "Switch to Free Camera" : "Orbit around active model"}
-            >
-                {cameraMode === 'orbit' ? '🔄 Orbit Mode' : '🌐 Free Cam'}
-            </button>
         </div>
     );
 };
